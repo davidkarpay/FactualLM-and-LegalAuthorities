@@ -1,0 +1,55 @@
+{
+  "case_name": "State v. Sample",
+  "case_number": "SAMPLE001",
+  "client_name": "SAMPLE, CLIENT",
+  "jurisdiction": "Florida",
+  "court_system": "Circuit Court",
+  "court_county": "Example County",
+  "court_address": "123 Court Street, Example City, FL 12345",
+  "prosecutor_name": "Jane Prosecutor",
+  "defense_attorney": "John Defense",
+  "charges": [
+    {
+      "statute": "812.014(2)(a)",
+      "description": "Grand Theft in the Third Degree",
+      "degree": "F3"
+    }
+  ],
+  "timeline_events": [
+    {
+      "date": "2023-01-15",
+      "time": "14:30",
+      "title": "Initial Incident",
+      "description": "Alleged theft occurred at retail location",
+      "lane": "Alleged Conduct"
+    },
+    {
+      "date": "2023-01-16", 
+      "time": "09:00",
+      "title": "Police Report Filed",
+      "description": "Victim reports incident to police",
+      "lane": "Police Action"
+    },
+    {
+      "date": "2023-02-01",
+      "time": "10:00", 
+      "title": "Arrest Warrant Issued",
+      "description": "Court issues arrest warrant",
+      "lane": "Court Proceedings"
+    },
+    {
+      "date": "2023-02-05",
+      "time": "15:45",
+      "title": "Arrest",
+      "description": "Client arrested and processed",
+      "lane": "Police Action"
+    },
+    {
+      "date": "2023-02-06",
+      "time": "09:00",
+      "title": "First Appearance",
+      "description": "Client appears before judge, bond set",
+      "lane": "Court Proceedings"
+    }
+  ]
+}

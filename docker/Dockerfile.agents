@@ -1,0 +1,42 @@
+FROM python:3.11-slim
+
+LABEL maintainer="Legal AI System Team"
+LABEL description="CrewAI agents service for legal AI enhancement"
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONHASHSEED=random \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_DEFAULT_TIMEOUT=100
+
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd -r appuser && useradd -r -g appuser appuser
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+RUN python -m spacy download en_core_web_sm
+
+COPY agents/ ./agents/
+COPY src/ ./src/
+COPY data/ ./data/
+
+RUN mkdir -p /app/logs && \
+    chown -R appuser:appuser /app
+
+USER appuser
+
+HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
+    CMD python -c "import agents.vector_database_optimizer; print('OK')" || exit 1
+
+EXPOSE 8001 8002 8003 8005
+
+CMD ["python", "-c", "import asyncio; from agents.multi_agent_coordinator import MultiAgentCoordinator; coordinator = MultiAgentCoordinator(); asyncio.run(coordinator.run_all_agents())"]

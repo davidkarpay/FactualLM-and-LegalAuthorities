@@ -1,0 +1,43 @@
+{
+  "case": {
+    "name": "{CASE_NAME}",
+    "number": "{CASE_NUMBER}",
+    "type": "criminal",
+    "client": {
+      "name": "{CLIENT_NAME}",
+      "first": "{CLIENT_FIRST}",
+      "last": "{CLIENT_LAST}"
+    },
+    "court": {
+      "jurisdiction": "{JURISDICTION}",
+      "system": "{COURT_SYSTEM}",
+      "county": "{COURT_COUNTY}",
+      "address": "{COURT_ADDRESS}"
+    },
+    "charges": []
+  },
+  "deployment": {
+    "date": "{DEPLOY_DATE}",
+    "timestamp": "{DEPLOY_TIMESTAMP}",
+    "version": "{TEMPLATE_VERSION}",
+    "deployed_by": "{DEPLOY_USER}"
+  },
+  "factuallm": {
+    "database_name": "{CASE_NUMBER}_factuallm.db",
+    "api_port": 8000,
+    "frontend_port": 5173,
+    "enable_ocr": false,
+    "enable_llm": false,
+    "chunk_size": 1000,
+    "chunk_overlap": 200
+  },
+  "document_sources": [
+    "STATE_DISCOVERY",
+    "INVESTIGATION", 
+    "DEFENSE_INTERNAL"
+  ],
+  "timeline": {
+    "timezone": "America/New_York",
+    "default_certainty": "exact"
+  }
+}

@@ -1,0 +1,159 @@
+name: Test Deployment
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-template-system:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: [3.9, 3.10, 3.11]
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Run unit tests
+      run: |
+        pytest tests/test_templates/ -v
+        pytest tests/test_deployment/ -v
+
+    - name: Test case creation
+      run: |
+        python -m src.cli create \
+          --case-name "State v. TestCase" \
+          --case-number "TEST001" \
+          --client-name "TEST, CLIENT" \
+          --jurisdiction "Test" \
+          --output-dir "./test_case_output" \
+          --validate
+
+    - name: Validate created case
+      run: |
+        python -m src.cli validate ./test_case_output
+
+    - name: Test PowerShell script (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        Get-Content ./test_case_output/scripts/ingest.ps1 | Select-String -Pattern "{" | Should -Be $null
+        Write-Host "PowerShell script template validation passed"
+
+    - name: Test Bash script (Unix)
+      if: runner.os != 'Windows'
+      run: |
+        if grep -q "{" ./test_case_output/scripts/ingest.sh; then
+          echo "Template variables found in bash script - test failed"
+          exit 1
+        fi
+        echo "Bash script template validation passed"
+
+    - name: Upload test artifacts
+      uses: actions/upload-artifact@v3
+      if: failure()
+      with:
+        name: test-case-${{ matrix.os }}-py${{ matrix.python-version }}
+        path: ./test_case_output/
+
+  test-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:13
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v4
+      with:
+        python-version: 3.11
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Create test case with PostgreSQL
+      run: |
+        python -m src.cli create \
+          --case-name "State v. IntegrationTest" \
+          --case-number "INT001" \
+          --client-name "INTEGRATION, TEST" \
+          --jurisdiction "PostgreSQL" \
+          --output-dir "./integration_test_case"
+
+    - name: Modify .env for PostgreSQL
+      run: |
+        cd integration_test_case/factuallm
+        sed -i 's|sqlite:///./.*\.db|postgresql://postgres:postgres@localhost/factuallm_test|' .env
+
+    - name: Create PostgreSQL database
+      run: |
+        createdb -h localhost -U postgres factuallm_test
+      env:
+        PGPASSWORD: postgres
+
+    - name: Run integration tests
+      run: |
+        pytest tests/integration/ -v
+
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v4
+      with:
+        python-version: 3.11
+
+    - name: Install security tools
+      run: |
+        python -m pip install --upgrade pip
+        pip install bandit safety
+
+    - name: Run Bandit security scan
+      run: |
+        bandit -r src/ -f json -o bandit-report.json || true
+
+    - name: Run Safety check
+      run: |
+        safety check --json --output safety-report.json || true
+
+    - name: Upload security reports
+      uses: actions/upload-artifact@v3
+      with:
+        name: security-reports
+        path: |
+          bandit-report.json
+          safety-report.json

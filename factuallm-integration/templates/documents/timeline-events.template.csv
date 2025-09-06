@@ -1,0 +1,2 @@
+id,datetime_start,datetime_end,tz,date_certainty,time_certainty,title,description,lane,status,element,actors,location,sources,admissibility_routes,confidence,priority,notes_internal
+evt:001,{DEPLOY_DATE}T00:00:00-05:00,,America/New_York,exact,exact,Case Template Deployment,FactualLM case template deployed for {CASE_NAME},Procedural,uncontested,,,,[],[],,1,"Template deployment - replace with actual case events"
